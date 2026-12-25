@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f1efe9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="军理题库">
+<meta name="format-detection" content="telephone=no">
+<title>2026秋军事理论 · 简答题互动题库（手机版）</title>
+<style>
+:root{
+  --bg:#f1efe9; --paper:#fffdf8; --ink:#1e2227; --muted:#686d75; --line:#e4dfd2; --line2:#d0c9b8;
+  --accent:#26456b; --accent-ink:#1c3554; --gold:#8d6c2f; --red:#c02a22;
+  --green:#1f7a4d; --amber:#8a5000; --bad:#b3261e;
+  --green-bg:#e3f3ea; --green-bd:#a9d6bd;
+  --amber-bg:#fbf0dc; --amber-bd:#e3c58a;
+  --bad-bg:#fbe5e3; --bad-bd:#e7b1ac;
+  --seen-bg:#e8eef6; --seen-bd:#c3d3e6;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --topbar-h:55px;
+  --bottombar-h:69px;
+  --col:600px;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  min-height:100vh;min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:disabled{opacity:.38;cursor:default}
+h1,h2,h3,p{margin:0}
+ul{margin:0;padding:0}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{position:relative;max-width:var(--col);margin:0 auto;min-height:100vh;min-height:100dvh}
+@media (min-width:640px){
+  body{background:#e6e2d9}
+  #app{background:var(--bg);box-shadow:0 0 0 1px rgba(60,48,20,.08),0 20px 60px rgba(60,48,20,.14)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:48px;padding:0 12px;border-radius:12px;border:1.5px solid transparent;font-size:16px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:.3px}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.38;transform:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:active{background:var(--accent-ink)}
+.btn-outline{background:var(--paper);border-color:#cfc8b8;color:var(--ink)}
+.btn-outline:active{background:#f3f0e8}
+.btn-text{background:transparent;color:var(--accent);font-weight:600;height:44px}
+.btn-icon{width:50px;padding:0;background:var(--paper);border-color:#cfc8b8;color:var(--ink)}
+.btn-icon:active{background:#f3f0e8}
+.btn-block{display:flex;width:100%}
+.btn-resume{height:40px;padding:0 16px;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;flex:0 0 auto}
+.btn-primary:active,.btn-resume:active{background:var(--accent-ink)}
+.cnt{font-weight:600}
+
+/* ---------- fixed bars ---------- */
+.m-top{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--col);z-index:40;background:rgba(241,239,233,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:var(--safe-t)}
+.topbar{display:flex;align-items:center;gap:6px;height:52px;padding:0 10px 0 4px}
+.icon-btn{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:var(--ink)}
+.icon-btn:active{background:rgba(30,34,39,.07)}
+.top-mid{flex:1;min-width:0;line-height:1.25;padding-left:2px}
+.top-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title b{font-size:18px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.top-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pill-btn{flex:0 0 auto;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--paper);color:var(--accent);font-size:13.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center}
+.pill-btn:active{background:#eef2f7}
+.progress{height:3px;background:#e2ddd0;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:0 2px 2px 0;transition:width .25s ease}
+
+.m-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--col);z-index:40;background:rgba(255,253,248,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 14px calc(10px + var(--safe-b))}
+.bar-inner{display:grid;gap:8px}
+.homebar{grid-template-columns:1fr 1.45fr}
+.quizbar{grid-template-columns:50px 1fr 1fr}
+
+/* ---------- screens ---------- */
+.screen{padding-left:14px;padding-right:14px}
+.screen.home{padding-top:calc(16px + var(--safe-t));padding-bottom:calc(var(--bottombar-h) + var(--safe-b) + 18px)}
+.screen.quiz{padding-top:calc(var(--topbar-h) + var(--safe-t) + 12px);padding-bottom:calc(var(--bottombar-h) + var(--safe-b) + 18px)}
+.screen.summary{padding-top:calc(var(--topbar-h) + var(--safe-t) + 12px);padding-bottom:calc(28px + var(--safe-b))}
+
+/* ---------- home ---------- */
+.hero{padding:6px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.kicker{font-size:12px;letter-spacing:2.5px;font-weight:700;color:var(--gold)}
+.hero h1{font-family:var(--serif);font-size:clamp(26px,8.2vw,32px);line-height:1.25;letter-spacing:1px;font-weight:900;margin:6px 0 8px}
+.hero-sub{font-size:13.5px;line-height:1.65;color:var(--muted)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hchip{font-size:12px;padding:4px 9px;border-radius:999px;background:#e9e5da;color:#4c4a44;font-weight:600;white-space:nowrap}
+.hchip-key{background:#f9e5e2;color:var(--red)}
+.resume{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:11px 12px;margin-bottom:14px;box-shadow:0 1px 2px rgba(60,48,20,.05)}
+.resume-txt{flex:1;min-width:0;line-height:1.35}
+.resume-txt b{display:block;font-size:14.5px}
+.resume-txt span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(60,48,20,.05)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px}
+.panel-head h2{font-size:14px;font-weight:700;letter-spacing:.5px;color:#3a3f46}
+.mini-acts{display:flex;gap:6px}
+.mini-acts button{font-size:12.5px;font-weight:600;color:var(--accent);padding:6px 11px;border-radius:8px;background:#eef2f7}
+.mini-acts button:active{background:#dde6f1}
+.lec-list{display:flex;flex-direction:column}
+.lec-row{position:relative;display:flex;align-items:center;gap:9px;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.lec-row:active{background:#faf7ef}
+.lec-row input{position:absolute;opacity:0;pointer-events:none}
+.cbox{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:1.5px solid #c6bfae;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;transition:background .12s,border-color .12s}
+.cbox svg{opacity:0;transform:scale(.6);transition:opacity .12s,transform .12s}
+.lec-row input:checked + .cbox{background:var(--accent);border-color:var(--accent)}
+.lec-row input:checked + .cbox svg{opacity:1;transform:none}
+.lec-row input:focus-visible + .cbox{outline:2px solid var(--accent);outline-offset:2px}
+.lec-row:has(input:checked)::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 2px 2px 0;background:var(--accent)}
+.lec-no{flex:0 0 22px;font-size:12px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.lec-name{flex:1;min-width:0;font-size:15px;line-height:1.35;font-weight:500;overflow-wrap:anywhere}
+.lec-n{flex:0 0 auto;font-size:12px;color:var(--muted);text-align:right;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lec-n i{display:block;font-style:normal;font-size:10.5px;color:var(--red);font-weight:600;margin-top:1px}
+.switch-row{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;box-shadow:0 1px 2px rgba(60,48,20,.05)}
+.sw-txt{flex:1;min-width:0;line-height:1.35}
+.sw-txt b{display:block;font-size:14.5px;font-weight:700}
+.sw-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.sw-input{position:absolute;opacity:0;pointer-events:none}
+.sw-track{flex:0 0 48px;width:48px;height:28px;border-radius:999px;background:#cfc8b8;position:relative;transition:background .15s}
+.sw-knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.sw-input:checked + .sw-track{background:var(--red)}
+.sw-input:checked + .sw-track .sw-knob{transform:translateX(20px)}
+.sw-input:focus-visible + .sw-track{outline:2px solid var(--accent);outline-offset:2px}
+.foot{font-size:12px;color:var(--muted);line-height:1.6;padding:12px 4px 0}
+
+/* ---------- quiz ---------- */
+.q-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;box-shadow:0 1px 2px rgba(60,48,20,.05)}
+.q-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:6px;font-size:11.5px;line-height:1.3;font-weight:600;border:1px solid transparent}
+.tag-lec{background:#e9eef5;color:var(--accent);border-color:#d5dfeb}
+.tag-key{background:#fbe6e3;color:var(--red);border-color:#f0c6c1}
+.tag-seen{background:var(--seen-bg);color:var(--accent);border-color:var(--seen-bd)}
+.tag-good{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.tag-partial{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.tag-bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-bd)}
+.q-text{font-family:var(--serif);font-size:clamp(17.5px,5vw,19.5px);line-height:1.55;font-weight:700;letter-spacing:.2px;color:#1a1d21}
+.ans-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}
+.ans-head label{font-size:13px;font-weight:700;color:#4a4f57;letter-spacing:.5px}
+.link-btn{font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-radius:8px;background:#efebe1}
+.link-btn:active{background:#e5e0d2;color:var(--ink)}
+#user-ans{display:block;width:100%;min-height:100px;padding:10px 12px;border-radius:12px;border:1.5px solid #d9d2c2;background:#fffefb;color:var(--ink);font:400 16px/1.6 var(--sans);resize:none;outline:none;-webkit-appearance:none;appearance:none;overflow-y:auto;caret-color:var(--accent)}
+#user-ans::placeholder{color:#a3a099}
+#user-ans:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(38,69,107,.12);background:#fff}
+.ans-hint{font-size:12px;color:var(--muted);margin-top:7px}
+.ref-card{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(60,48,20,.05);scroll-margin-top:calc(var(--topbar-h) + var(--safe-t) + 10px)}
+.ref-top{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px dashed var(--line2);margin-bottom:10px}
+.ref-label{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--gold)}
+.ref-label::before{content:"";display:inline-block;width:4px;height:12px;background:var(--gold);border-radius:1px;margin-right:6px;vertical-align:-2px}
+.ref-note{font-size:11.5px;color:var(--muted)}
+.ref-note .key{font-size:11.5px}
+.key{color:var(--red);font-weight:700}
+.ref-body{font-family:var(--serif);font-size:15.5px;line-height:1.8;color:#22262b}
+.ref-body p{margin:0 0 8px}
+.ref-body p:last-child{margin-bottom:0}
+.ans-list{list-style:none;margin:0 0 8px;padding:0}
+.ans-list:last-child{margin-bottom:0}
+.ans-list li{position:relative;padding-left:15px;margin:0 0 5px}
+.ans-list li:last-child{margin-bottom:0}
+.ans-list li::before{content:"";position:absolute;left:2px;top:.78em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.tip{margin-top:11px;padding:9px 11px;border-radius:10px;background:#f6f1e3;border:1.5px solid #e8dcbc;font-size:13px;line-height:1.6;color:#5d4a1f}
+.tip b{font-weight:800;color:var(--gold);margin-right:6px}
+.rate{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.rate-title{font-size:12.5px;font-weight:700;color:#4a4f57;margin-bottom:8px}
+.rate-row{display:flex;gap:8px}
+.rate-btn{flex:1 1 0;min-height:46px;border-radius:11px;border:1.5px solid;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;background:#fff}
+.rate-btn:active{transform:translateY(1px)}
+.rb-good{color:var(--green);border-color:var(--green-bd);background:#f4faf6}
+.rb-partial{color:var(--amber);border-color:var(--amber-bd);background:#fdf8ee}
+.rb-bad{color:var(--bad);border-color:var(--bad-bd);background:#fdf3f2}
+.rb-good.on{background:var(--green);border-color:var(--green);color:#fff}
+.rb-partial.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.rb-bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* ---------- question sheet ---------- */
+.sheet-backdrop{position:fixed;inset:0;z-index:70;background:rgba(18,22,28,.52);display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+.sheet{width:100%;max-width:var(--col);max-height:84vh;max-height:84dvh;background:var(--paper);border-radius:20px 20px 0 0;padding:8px 14px calc(14px + var(--safe-b));display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25);touch-action:none}
+.grab{flex:0 0 auto;width:40px;height:5px;border-radius:999px;background:#d6d0c2;margin:0 auto 8px}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:0 0 auto}
+.sheet-head h3{font-size:16px;font-weight:800;letter-spacing:.5px;line-height:1.35}
+.sheet-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:1px}
+.close-btn{width:40px;height:40px;flex:0 0 40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#efebe1;color:#4a4f57}
+.close-btn:active{background:#e5e0d2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0;font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lg.st-new{background:#fff;border:1px solid #d3cbb9}
+.lg.st-seen{background:var(--seen-bd)}
+.lg.st-good{background:var(--green)}
+.lg.st-partial{background:var(--amber)}
+.lg.st-bad{background:var(--bad)}
+.sheet-grid{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;padding:2px 2px 6px;align-content:start}
+.nav-cell{height:46px;border-radius:11px;border:1.5px solid #dcd5c5;background:#fff;color:#3d424a;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center}
+.nav-cell:active{transform:scale(.96)}
+.nav-cell.st-new{background:#fff;border-color:#dcd5c5;color:#4a4f57}
+.nav-cell.st-seen{background:var(--seen-bg);border-color:var(--seen-bd);color:var(--accent)}
+.nav-cell.st-good{background:var(--green-bg);border-color:var(--green-bd);color:var(--green)}
+.nav-cell.st-partial{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.nav-cell.st-bad{background:var(--bad-bg);border-color:var(--bad-bd);color:var(--bad)}
+.nav-cell.cur{box-shadow:0 0 0 2px var(--accent);font-weight:800}
+
+/* ---------- summary ---------- */
+.sum-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(60,48,20,.05)}
+.sum-kicker{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gold)}
+.sum-h{font-family:var(--serif);font-size:22px;line-height:1.35;font-weight:800;margin:5px 0 12px}
+.sum-h b{font-size:26px;color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
+.sum-bar{display:flex;height:8px;border-radius:999px;background:#e9e4d8;overflow:hidden;margin-bottom:12px}
+.sum-bar i{display:block;height:100%}
+.sb-good{background:var(--green)}
+.sb-partial{background:#c98a1a}
+.sb-bad{background:var(--bad)}
+.sb-seen{background:#7d9cc0}
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border-radius:12px;padding:9px 4px 8px;text-align:center;border:1px solid transparent;line-height:1.2}
+.stat b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:11px;font-weight:600;margin-top:3px;white-space:nowrap}
+.stat.st-good{background:var(--green-bg);border-color:var(--green-bd);color:var(--green)}
+.stat.st-partial{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
+.stat.st-bad{background:var(--bad-bg);border-color:var(--bad-bd);color:var(--bad)}
+.stat.st-seen{background:var(--seen-bg);border-color:var(--seen-bd);color:var(--accent)}
+.stat-note{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.5}
+.sum-sec{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(60,48,20,.05)}
+.sum-sec h3{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.4}
+.sum-sec h3 .n{font-size:12px;font-weight:600;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 8px}
+.dot-weak{background:var(--red)}
+.weak-list{display:flex;flex-direction:column;margin-top:8px}
+.weak-item{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:10px 0;border-top:1px dashed var(--line);width:100%}
+.weak-item:first-child{border-top:0;padding-top:4px}
+.weak-item:last-child{padding-bottom:2px}
+.weak-item:active{opacity:.65}
+.wi-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wi-meta{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.wi-q{font-size:14px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.weak-item .tag{flex:0 0 auto;margin-top:1px}
+.allgood{margin-top:14px;background:#f2f8f4;border:1px solid var(--green-bd);border-radius:16px;padding:13px 14px;line-height:1.5}
+.allgood b{display:block;font-size:14px;color:var(--green);font-weight:800}
+.allgood span{display:block;font-size:12.5px;color:#3f5a4c;margin-top:2px}
+.sum-actions{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.unseen-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.uchip{height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:#4a4f57;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.uchip:active{background:#eef2f7;border-color:var(--seen-bd);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var DATA = {"meta":{"title":"2026秋军事理论 · 简答题互动题库","subtitle":"依据《2026秋军事理论复习资料》整理（已忽略蓝字）· 题型参照25秋简答题"},"lectures":[{"id":"L1","name":"军事高科技与现代战争"},{"id":"L2","name":"中国武装力量"},{"id":"L3","name":"国防动员"},{"id":"L4","name":"中国古代军事思想"},{"id":"L5","name":"核生化武器威胁及防护"},{"id":"L6","name":"新军事革命"},{"id":"L7","name":"智能化战争研究"},{"id":"L8","name":"征兵政策宣讲"},{"id":"L9","name":"日本基本军事情况"},{"id":"L10","name":"美国基本军事情况"},{"id":"L11","name":"国家安全形势"},{"id":"L12","name":"信息化作战平台"},{"id":"L13","name":"中国国防"},{"id":"L14","name":"毛泽东军事思想"},{"id":"L15","name":"习近平强军思想"}],"questions":[{"id":"L1-1","l":"L1","q":"简述军事高科技的概念。","a":"建立在现代科学技术成就基础上，处于当代科学技术前沿，以**信息智能科技**为核心，在**军事领域**发展和应用，对**武器装备发展**和**现代战争演变**起巨大推动作用的高科技总称。"},{"id":"L1-2","l":"L1","q":"军事高科技的主要特点有哪些？","a":"高智力、高投资、高竞争、高风险、高效益、高保密、高速度。"},{"id":"L1-3","l":"L1","q":"美国三次“抵消战略”的对象及内容分别是什么？","a":"- 第一次：对象是华约，核心是核武器。\n- 第二次：对象是苏联，核心是常规武器。\n- 第三次：对象是中国，核心是“全球监视—精确打击”的联合作战体系。"},{"id":"L1-4","l":"L1","q":"简述新时代我军武器装备的地位作用（四个重要战略思想）。","a":"- 军队**现代化**的重要标志。\n- 军事斗争准备的重要基础。\n- 国家安全和民族复兴的重要支撑。\n- 国际**战略博弈**的重要砝码。"},{"id":"L1-5","l":"L1","q":"如何理解科学技术在军事发展中的地位和作用？","a":"科学技术是军事发展中**最活跃**、**最具革命性**的因素，科技创新总是能够有力地推动战争形态和作战方式发生深刻变革，推动世界军事政治格局进行深刻调整，以至于对国家兴亡、民族安危产生重大影响。\n科技是**核心**战斗力，从来没有像今天这样深刻影响国家安全和军事战略全局，从来没有像今天这样深刻影响我军建设发展。"},{"id":"L2-1","l":"L2","q":"什么是武装力量？","a":"国家或政治集团所拥有的各种武装组织的统称。一般是以军队为主体，由军队和其他正规与非正规的武装组织构成。"},{"id":"L2-2","l":"L2","q":"简述中国武装力量的构成。","a":"中国人民解放军、中国人民武装警察部队、中国民兵（“三结合”武装体制）。"},{"id":"L2-3","l":"L2","q":"中国人民解放军“五大战区”的名称是什么？","a":"东部战区、南部战区、西部战区、北部战区、中部战区。"},{"id":"L2-4","l":"L2","q":"中国人民解放军“四大军种”和“四大兵种”分别有哪些？各自的组建时间是？","a":"- 四大军种：陆军（1927年8月1日）、海军（1949年4月23日）、空军（1949年11月11日）、火箭军（2015年12月31日，前身为1966年7月1日成立的第二炮兵）。\n- 四大兵种：军事航天部队（2024年4月19日）、网络空间部队（2024年4月19日）、信息支援部队（2024年4月19日）、联勤保障部队（2016年9月13日）。"},{"id":"L2-5","l":"L2","q":"新时代中国武装力量的使命任务（“四个战略支撑”）是什么？","a":"- 为巩固**中国共产党领导和社会主义制度**提供战略支撑。\n- 为捍卫**国家主权、统一、领土完整**提供战略支撑。\n- 为维护**国家海外利益**提供战略支撑。\n- 为促进**世界和平与发展**提供战略支撑。"},{"id":"L3-1","l":"L3","q":"什么是国防动员？","a":"为了应对国家主权、统一、领土完整、安全与发展利益遭受的威胁，国家依法采取必要的措施，保障平战快速转换，将经济和社会实力转化为国防实力的活动。"},{"id":"L3-2","l":"L3","q":"国防动员的主体、目的、对象和手段分别是什么？","a":"- 主体：国家。\n- 目的：应对国家主权、统一、领土完整、安全和发展利益遭受的威胁。\n- 对象：社会诸领域的全部或部分资源。\n- 手段：非常时期采取的特别措施。"},{"id":"L3-3","l":"L3","q":"国防动员的根本要义是什么？","a":"国防动员作为国家依法实施的平战转换活动，以资源整合厚植威慑根基，以实力汇聚锻造打赢底气，其根本要义，就是把国家潜在实力转化为国防实力。"},{"id":"L3-4","l":"L3","q":"国防动员按动员规模分为哪几类？各自含义是什么？","a":"- 总动员：将整个国家的人力、物力、财力调动起来为战争服务，在全国范围内进行的全面动员（举国聚力，全域聚能）。\n- 局部动员：国家有选择、优先度地在部分地区、部门、系统、行业、领域和对象中进行的动员（精准施策，靶向发力）。"},{"id":"L3-5","l":"L3","q":"国防动员按动员方式分为哪几类？各自含义和特点是什么？","a":"- 公开动员：国家公开发布动员令，宣布进入战争状态，所进行的国防动员活动。特点是传递速度快、影响范围广，具有较强的宣传性和号召性，利于迅速达成共识、形成凝聚力（宣示意志，凝聚民心）。\n- 秘密动员：采取各种伪装隐蔽措施，不公开发布动员令而组织进行的国防动员。通常运用政治、外交或者军事上的伪装手段，隐蔽地组织实施（隐藏意图，出奇制胜）。"},{"id":"L3-6","l":"L3","q":"国防动员按动员时机分为哪几类？各自含义是什么？","a":"- 应急动员：遭受敌人突然袭击或安全迫在眉睫时进行的动员（闻令而动，迅疾驰援）。\n- 持续动员：需要持续不断地补充兵力、调配资源而进行的动员，通常发生在战事吃紧阶段（蓄势绵长，持续承压）。"},{"id":"L3-7","l":"L3","q":"现代战争国防动员的核心逻辑发生了怎样的变化？","a":"现代战争国防动员的核心逻辑已经从人财物的规模堆砌转向高精尖的速度制胜，战争潜能固然重要，敏捷赋能也在凸显。"},{"id":"L3-8","l":"L3","q":"简述国防动员的功能，并说明“战时应战、急时应急、平时服务”三者的关系。","a":"国防动员是遏制战争、打赢战争的基础环节，是应对紧急突发事件的有效措施，是支援经济和社会发展的重要手段，即**战时应战、急时应急、平时服务**。\n“战时应战、急时应急、平时服务”是一个有机整体：战时应战是根本，急时应急是拓展，平时服务是补充。三者相辅相成，互为支撑，共同发挥作用。"},{"id":"L3-9","l":"L3","q":"国防动员的主要内容包括哪几个方面？","a":"政治动员、武装力量动员、国民经济动员、人民防空动员、交通战备动员。"},{"id":"L3-10","l":"L3","q":"什么是政治动员？","a":"国家为应对战争和其他威胁，开展的宣传教育、组织工作和外交活动。"},{"id":"L3-11","l":"L3","q":"什么是武装力量动员？主要包括哪四大类型？","a":"武装力量动员，是为了应对战争、突发事件或紧急状态的需要，国家有计划、有组织地将军队和其他武装组织由平时状态转入战时（应急）状态所进行的一系列活动。\n主要包括**现役部队动员、后备兵员动员、预备役部队动员、民兵动员**四大类型。"},{"id":"L3-12","l":"L3","q":"为什么说武装力量动员是国防动员的重中之重？","a":"无论战争形态如何演变，武装力量动员都是重中之重。人不仅是战争的主导者和参与者，也是武器装备的控制者和维护者，是影响甚至决定战争胜负的核心要素。"},{"id":"L3-13","l":"L3","q":"什么是国民经济动员？其关键是什么？","a":"国民经济动员，是国家根据国防需要，将有关经济部门、经济活动及其经济关系由平时状态转入战时状态或紧急状态的活动，包括工业、农业、商业、贸易、能源、财政、金融等各个方面。\n其关键是**稳定国家经济秩序，全面提高本国的经济对抗实力**。"},{"id":"L3-14","l":"L3","q":"什么是人民防空动员？“9·18”鸣放防空警报有何意义？","a":"人民防空动员，是国家根据国防需要，动员和组织人民群众采取防护措施，以防范和减轻空袭后果的活动。\n“9·18”鸣放防空警报的意义：（1）为了宣传教育，铭记历史；（2）组织防恐演练，强化防空意识。"},{"id":"L3-15","l":"L3","q":"什么是交通战备动员？按输送方式、任务领域各可分为哪些？","a":"交通战备动员，是国家为保障战争和应对突发事件的需要，组织和利用交通运输资源，进行人员、物资、装备输送的活动。\n- 按输送方式可分为：**铁路**运输动员、**公路**运输动员、**水路**运输动员、**航空**运输动员。\n- 按任务领域可分为：**交通运力动员、交通设施动员、组织保交护路、交通运输管制**等。\n- 核心要义：战时快速收拢社会交通资源，打通兵力机动、物资补给的运输通道。"},{"id":"L3-16","l":"L3","q":"我军应对美国威胁的方法有哪些？","a":"- 注重谋局破局：在团结友好者、发展观望者、争取摇摆者、震慑追随者等方面有更大作为。\n- 立足实际：全国人民心往一处想、劲往一处使，国家才更加有力量。"},{"id":"L3-17","l":"L3","q":"国防动员的时代要求有哪些？","a":"- 敢于担当，扛起强国有我的时代责任。\n- 勇于创新，锻造破局争先的硬核本领。\n- 培塑血性，淬炼逢敌亮剑的胆识气魄。\n永葆敢为人先的锐气、敢闯无人区的勇气、敢破旧格局的底气，紧盯国家战略需求、紧盯国防短板弱项、紧盯前沿核心技术。"},{"id":"L4-1","l":"L4","q":"什么是中国古代军事思想？","a":"在我国奴隶社会、封建社会时期，各阶级、各民族、各政治集团的军事家，以及军事学者们，对战争、国防和军队问题的理性认识，主要包括战争观、国防思想、作战思想、治军思想、军事哲学等内容。"},{"id":"L4-2","l":"L4","q":"中国古代军事思想分为哪四个发展阶段？各阶段的代表兵书、代表人物、经典战例和核心观点分别是什么？","a":"- （1）萌芽阶段——夏商西周：代表兵书《军政》《军志》；代表人物伊尹、姜尚；经典战例牧野之战、周公东征；核心观点：信奉天命战争观、讲究师出有名、初识民心之用。\n- （2）形成阶段——春秋战国：代表兵书《孙子兵法》《孙膑兵法》《吴子》《司马法》《尉缭子》《六韬》；代表人物孙武、吴起、孙膑、魏缭；经典战例城濮之战、柏举之战、马陵之战；核心观点：强调重战慎战、推崇道义同心、注重辩证思维、追求全胜思想。\n- （3）发展阶段——秦至五代十国：代表兵书《黄石公三略》《李卫公问对》；代表人物韩信、曹操、诸葛亮、李靖；经典战例楚汉战争、漠北之战、隋灭陈之战；核心观点：立足统一王朝、注重驭将治军、反对拘泥教条。\n- （4）完备/体系阶段——宋至清前期：冷热兵器混合作战成为新常态；宋朝重文轻武；《武经七书》；元朝军事思想以骑兵为核心；清朝前期兼容满汉兵学思想。","tip":"资料原文写作“魏缭”，通常史称“尉缭”，请以课件为准。"},{"id":"L4-3","l":"L4","q":"《孙子兵法》的作者、成书时期及篇目结构如何？","a":"《孙子兵法》为春秋时期孙武所著，共十三篇：计篇第一、作战篇第二、谋攻篇第三、形篇第四、势篇第五、虚实篇第六、军争篇第七、九变篇第八、行军篇第九、地形篇第十、九地篇第十一、火攻篇第十二、用间篇第十三。"},{"id":"L4-4","l":"L4","q":"简述《孙子兵法》的逻辑主线（重战、慎战、备战、善战）。","a":"- 重战：重视战争，重视对战争的研究和准备。并非崇尚征伐、偏好战争，而是重视战争的**国家属性、生死属性、存亡属性**，对战争保持高度的敬畏和重视的态度。\n- 慎战：慎重对待战争，不轻易言战。是孙子在敬畏战争的基础上所形成的克制有度、审慎沉稳的顶级战略准则，核心是**不轻战、不妄战、不怒战**。\n- 备战：平时注重加强战备，随时应对可能发生的战争。通过政治、民心、法度、军备、后勤、人才、情报等全方位的国家体系建设，筑牢自身的不败根基，**把战略主动权牢牢掌握在自己手中**。\n- 善战：善于领兵打仗，有能力去赢得战争的胜利。"},{"id":"L4-5","l":"L4","q":"中国古代军事思想的现实启示有哪些？","a":"- 品读经典，体悟文化自信（《孙子兵法》成书时间最早、传播范围最广、主观评价最高）。\n- 辩证哲思，涵养思辨智慧（常和变、虚与实、迂与直的统一）。\n- 拥抱时代，扛起使命担当（知变、守正）。"},{"id":"L5-1","l":"L5","q":"核武器的杀伤破坏因素有哪些？","a":"光辐射、冲击波、早期核辐射、核电磁脉冲、放射性沾染。"},{"id":"L5-2","l":"L5","q":"生物武器的危害主要有哪些特点？","a":"致病性强，杀伤程度严重；污染和杀伤范围广；具有传染性，难防难治；无即时杀伤作用，危害时间长。"},{"id":"L5-3","l":"L5","q":"化学武器按其毒害机理和作用可分为哪几类？","a":"神经性毒剂、糜烂性毒剂、全身中毒性毒剂、窒息性毒剂、失能性毒剂、刺痛性毒剂。","tip":"资料原文写作“刺痛性毒剂”，通用表述常为“刺激性毒剂”，请以课件为准。"},{"id":"L5-4","l":"L5","q":"我国面临的核生化威胁主要包括哪些？","a":"军事强国拥有强大的核生化武器库；军事强国推进威慑战略；国际公约难以制约核生化武器的发展；核生化次生危害严重。"},{"id":"L6-1","l":"L6","q":"什么是军事革命？历史上曾发生几次大的军事革命？各自的显著特点是什么？","a":"军事革命是指在军事领域发生的整体性、根本性的变革，通常包括军事技术、武器装备、军事组织结构、作战方式和军事理论等方面的变革。历史上共发生四次：\n- 金属化军事革命：刀、剑、斧、弓箭、抛石机等金属兵器大量使用；出现车兵、骑兵、弓箭兵、水兵等；阵式作战为主要作战方式；指挥手段主要用击鼓、鸣金、吹角、挥旗、点火等；军事著作有《孙子》《远征记》《高卢战记》等。\n- 火药化军事革命：火枪、火炮等火药兵器逐渐成为主战兵器；线式与散兵作战先后成为主要作战方式；出现炮兵、工程兵等新的兵种，出现了庞大陆军和海军；通过司令部对军队实施作战指挥；《战争论》《战争艺术概论》等军事理论著作。\n- 机械化军事革命：飞机、坦克、军舰成为军队的主要武器装备；出现装甲兵、航空兵、通信兵等新兵种；立体作战、纵深作战成为重要作战方式；对弹药、油料等物资需求极大，后勤保障力量剧增；海权论、空中战争论和机械化战争论等新的军事理论。\n- 信息化军事革命：信息化武器装备系统成为战场主导；信息成为战斗力的倍增器；战场网络化、一体化；一体化作战成为信息化战争的主要作战形式；制信息权成为争夺的制高点。"},{"id":"L6-2","l":"L6","q":"什么是新军事革命？其发展演变可分为哪些阶段？","a":"世界新军事革命，是20世纪末期以来在世界范围内发生的一场以信息化为核心的全面而深刻的革命，包括军事技术武器装备、军事理论、作战方式、体制编制、军事训练、战争形态等诸多方面的根本性变革。\n发展阶段：起步阶段（1970s—1990s）；展开阶段（1990s—2010s）；完成阶段（2010s—21世纪下半叶）。"},{"id":"L6-3","l":"L6","q":"新军事革命的主要内容是什么？","a":"- 无人系统逐步由辅战走向主战。\n- 作战编组趋向人机混合和无人自主编组。\n- 部分指挥控制权向人工智能让渡。\n- 杀伤链向智能杀伤网方向快速演进。\n- 算力、数据和算法保障地位凸显。","tip":"资料提示：如果考这个，建议把第 3、4 题（本题与“智能技术广泛运用带来的军事系统深刻变革”）的内容都答上。"},{"id":"L6-4","l":"L6","q":"随着智能技术在军事领域的广泛运用，军事系统将发生哪些深刻变革？","a":"军事技术的根本性变革；武器装备的根本性变革；军事理论的根本性变革；军事体制编制的根本性变革。","tip":"资料提示：如果考这个，建议把第 3、4 题（本题与“新军事革命的主要内容”）的内容都答上。"},{"id":"L6-5","l":"L6","q":"什么是中国特色军事变革？其主要内容是什么？","a":"中国特色军事变革，是指为应对当代世界新军事革命挑战，从中国国情、军情出发，在军事领域实行的以信息化为本质特征和核心内容的全面性、系统性的革新。\n主要内容：\n- 发展方向：信息化、智能化。\n- 基本目标：打赢信息化智能战争。\n- 基本途径：机械化信息化智能化融合发展。\n- 发展步骤：与国家发展战略相适应。\n- 根本动力：改革创新。\n- 根本保证：坚持中国共产党的绝对领导。"},{"id":"L7-1","l":"L7","q":"智能化战争的科技源头有哪些？","a":"人工智能、大数据、算力与算法、无人系统与集群技术、数字孪生与仿真推演。"},{"id":"L7-2","l":"L7","q":"什么是智能化战争？","a":"智能化战争，是基于**物联**网络信息系统，运用**智能化武器装备**及相应**作战方法**，在**陆、海、空、天、电、网**及**认知领域**进行的一体化战争。"},{"id":"L7-3","l":"L7","q":"智能化战争的主要特点是什么？","a":"**战争手段混合化；力量体系无人化；指挥决策云脑化；战场环境物联化；对抗方式集群化。**"},{"id":"L7-4","l":"L7","q":"应对智能化战争有哪些思考？","a":"一是全面更新智能化**战争观念**；二是科学组建智能化**军事力量**；三是创新发展智能化**人民战争战略战术**。"},{"id":"L7-5","l":"L7","q":"如何理解人工智能在科技革命和产业变革中的地位？","a":"人工智能是新一轮科技革命和产业变革的**重要**驱动力量，加快发展新一代人工智能是事关我国能否抓住新一轮科技革命和产业变革机遇的**战略**问题。"},{"id":"L8-1","l":"L8","q":"大学生征兵优抚安置政策主要包括哪几个方面？","a":"**（一）经济补助或补偿；（二）学业支持；（三）升学优待；（四）就业落户。**"},{"id":"L8-2","l":"L8","q":"义务兵期间的经济补助或补偿包括哪些？标准如何？","a":"**（一）经济补助或补偿**：2年义务兵期间，本科学生不低于31.43万元各类补助和补偿。包括：北大3万奖励金、义务兵优待金、补偿学费和代偿国家助学贷款、自主就业经济补助、部队津贴和退役金。"},{"id":"L8-3","l":"L8","q":"征兵政策中的学业支持包括哪些内容？","a":"**（二）学业支持**\n- 1、学生休学期间应征入伍的，可以办理服兵役休学延期；学生试读期间应征入伍的，可以办理服兵役休学，试读期顺延。\n- 2、申请延长学习年限。在校本科学生或本科新生应征入伍、退役后复学的，在校学习年限可在专业学制基础上适当延长，但在校学习总年限不得超过六年。医学部学生在校学习年限另行规定。","tip":"资料原文标题“1、学生休学期间应征入伍的”“2、申请延长学习年限”为红字。"},{"id":"L8-4","l":"L8","q":"征兵政策中的升学优待包括哪些内容？","a":"**（三）升学优待**\n- 1、考研加分：在校本科学生和本科新生应征入伍服义务兵役退役、在完成本科学业后3年内参加全国硕士研究生招生考试，应届本科毕业生应征入伍服义务兵役、退役后3年内参加全国硕士研究生招生考试，初试总分加10分，同等条件下优先录取。\n- 2、研究生专项招生：从2021年起，国家扩大了“退役大学生士兵”专项硕士研究生招生规模，由原来的每年5000人扩大到8000人，重点向“双一流”建设高校倾斜。","tip":"资料原文“1、考研加分”“2、研究生专项招生”为红字。"},{"id":"L8-5","l":"L8","q":"征兵政策中的就业落户包括哪些内容？","a":"**（四）就业落户**\n- 1、定向招聘政策：公务员考录、事业单位、国有企业、非公经济组织招聘，数量分别不低于当年列入人员范围退役大学生士兵人数的10%、15%、15%和10%。\n- 2、北京落户：非京籍大学本科学历以上，从本市入伍的退役士兵，被本市用人单位接收的，可以落户北京。","tip":"资料原文“1、定向招聘政策”“2、北京落户”为红字。"},{"id":"L9-1","l":"L9","q":"日本武装力量主要由哪几部分组成？","a":"主要由现役部队、文职人员和预备部队三部分组成。"},{"id":"L9-2","l":"L9","q":"日本现役部队由哪几部分组成？","a":"由陆上自卫队、海上自卫队和航空自卫队三部分组成。"},{"id":"L9-3","l":"L9","q":"二战结束后，日本在1970年首次自主提出本国军事战略，名称是什么？","a":"专守防卫。"},{"id":"L9-4","l":"L9","q":"日本现行军事战略的名称是什么？有什么含义？其实质是什么？","a":"多域联合防卫。该战略包含三层含义：一确保日本的和平与安全；二维护日本的国家利益；三改善印太及全球安全保障环境。多域联合防卫的实质是一种攻势防卫。"},{"id":"L9-5","l":"L9","q":"日本政府标榜的“无核三原则”是指什么？","a":"不制造、不拥有、不运进核武器。"},{"id":"L9-6","l":"L9","q":"日本政府2026年4月21日修改的《防卫装备转移三原则》，与之前相比最突出的变化是什么？","a":"可以出口进攻性武器装备。"},{"id":"L9-7","l":"L9","q":"日本强化日美军事同盟的主要战略意图是什么？","a":"一是依靠日美同盟，确保日本自身的安全；二是依托日美同盟，介入和遏制地区危机；三是借助日美同盟，主导全球安全事务谋取更大利益。"},{"id":"L9-8","l":"L9","q":"日本现行军事战略的发展走向对我国安全和利益有哪些重大影响？","a":"一是牵制我解决台湾问题，影响我祖国统一大业；二是威胁我海上安全和海洋利益，压缩中国海疆战略缓冲；三是竭力对我实施战略围堵，阻遏我国军力发展强大。"},{"id":"L10-1","l":"L10","q":"美军有哪几个军种？","a":"海军、陆军、空军、海军陆战队、海岸警卫队、太空军。"},{"id":"L10-2","l":"L10","q":"美军有哪几个战区司令部和职能司令部？","a":"- 7个战区司令部：北方司令部、南方司令部、非洲司令部、欧洲司令部、中央司令部、印太司令部、太空司令部。\n- 4个职能司令部：战略司令部、军事运输司令部、特种作战司令部、网络司令部。"},{"id":"L11-1","l":"L11","q":"“十五五”时期我国安全发展面临的形势是什么？","a":"我国发展处于**战略机遇**和**风险挑战**并存、**不确定难预料因素**增多的时期。"},{"id":"L11-2","l":"L11","q":"我国周边安全环境的总体特点是什么？","a":"“**三多两乱**”：邻国多、强国多、人口多，经济状态发展乱、国家之间关系乱。"},{"id":"L11-3","l":"L11","q":"《新时代的中国国家安全》白皮书强调，要以新安全格局保障新发展格局，做好哪三个“统筹”？","a":"**统筹**发展和安全；**统筹**外部安全和内部安全、国土安全和国民安全、传统安全和非传统安全、自身安全和共同安全；**统筹**维护和塑造国家安全。"},{"id":"L12-1","l":"L12","q":"什么是信息化作战平台？","a":"信息化作战平台是以信息化武器装备系统为核心，具有运载、投送和管理控制功能并可以作为武器依托的载体部分。"},{"id":"L12-2","l":"L12","q":"信息化作战平台通常分为哪几类？","a":"陆上信息化作战平台、海上信息化作战平台、空中信息化作战平台、太空（空间）信息化作战平台、无人作战平台。"},{"id":"L12-3","l":"L12","q":"什么是陆上信息化作战平台？","a":"陆上信息化作战平台是指大量采用信息技术的各类坦克、装甲车辆、自行火炮和导弹发射装置等。"},{"id":"L12-4","l":"L12","q":"海上信息化作战平台包括哪些？","a":"- 水面：航空母舰、巡洋舰、驱逐舰、护卫舰、两栖登陆舰、导弹艇、扫雷艇。\n- 水下：常规潜艇和核动力潜艇。"},{"id":"L12-5","l":"L12","q":"什么是空间信息化作战平台？","a":"空间信息化作战平台是指能实施各类太空信息支援、指挥，以及能对敌方卫星和空中、海上、陆地目标实施攻击的各类太空平台。"},{"id":"L12-6","l":"L12","q":"榴弹炮与加农炮的主要区别是什么？","a":"榴弹炮身管较短、初速较小、射程较近；加农炮身管较长、初速较大、射程较远。"},{"id":"L12-7","l":"L12","q":"潜艇如何分类？","a":"按动力性质，可分为常规潜艇和核潜艇。其中，核潜艇按照功能可分为弹道导弹核潜艇和攻击型核潜艇。"},{"id":"L12-8","l":"L12","q":"信息化作战平台的发展趋势主要有哪些？","a":"一是隐身化，提高战场生存能力；二是无人化，降低人员伤亡、拓展运用场景；三是智能化，实现自主作战与体系协同，推动战争形态向智能化战争演进。"},{"id":"L13-1","l":"L13","q":"国防的定义是什么？","a":"国家为防备和抵抗侵略，制止武装颠覆和分裂，保卫国家的主权、统一、领土完整、安全和发展利益所进行的军事活动，以及与军事有关的政治、经济、外交、科技、文化、教育等方面的活动。"},{"id":"L13-2","l":"L13","q":"国防有哪些类型？","a":"扩张型、联盟型、中立型、自卫型。"},{"id":"L13-3","l":"L13","q":"写出以下中国国防历史事件的时间：鸦片战争、第二次鸦片战争、中日甲午战争、中国共产党建立、九一八事变、七七事变、南京大屠杀、日本宣布无条件投降、日本签署投降书、解放战争、抗美援朝（出兵、胜利）。","a":"- 鸦片战争：1840—1842年（1840年爆发）\n- 第二次鸦片战争：1856—1860年\n- 中日甲午战争：1894—1895年（1894年爆发）\n- 中国共产党建立：1921年7月\n- 九一八事变：1931年9月18日\n- 七七事变：1937年7月7日\n- 南京大屠杀：1937年12月13日起\n- 日本宣布无条件投降：1945年8月15日\n- 日本签署投降书：1945年9月2日\n- 解放战争：1946—1949年\n- 抗美援朝：1950年10月出兵，1953年7月胜利","tip":"资料只列出了需记忆的事件名，未写日期；上面的具体日期按通史通行说法补全，请以老师 PPT 为准。"},{"id":"L13-4","l":"L13","q":"写出国耻日、全民族抗战日、国家公祭日、胜利日及其对应日期。","a":"- 国耻日：9月18日。\n- 全民族抗战日：7月7日。\n- 国家公祭日：12月13日。\n- 胜利日：9月3日（中国人民抗日战争胜利暨世界人民反法西斯战争胜利纪念日）。"},{"id":"L13-5","l":"L13","q":"为什么说抗日战争是近代中国抗击外敌入侵的第一次完全胜利？","a":"抗日战争是近代中国抗击外敌入侵的第一次完全胜利，中国人民以巨大民族牺牲撑起了世界反法西斯战争的东方主战场。"},{"id":"L13-6","l":"L13","q":"中国人民抗日战争胜利的因素有哪些？","a":"正面战场（国民党）、敌后战场（共产党，中流砥柱）、国际力量（美苏援助）。"},{"id":"L13-7","l":"L13","q":"简述中国共产党在抗日战争中的中流砥柱作用。","a":"理论指导、统一战线、先锋作用。"},{"id":"L13-8","l":"L13","q":"建国后的几场局部战争有哪些？","a":"抗美援朝战争（1950.10）；中印边境自卫反击战（1962）；中苏边境珍宝岛保卫战（1969）；对越自卫反击战（1979）。"},{"id":"L14-1","l":"L14","q":"什么是毛泽东军事思想？","a":"毛泽东军事思想，是以毛泽东为核心的中共中央关于中国革命战争、人民军队和国防建设及军事领域一般规律的科学理论体系。"},{"id":"L14-2","l":"L14","q":"什么是人民战争？其基本特征是什么？","a":"人民战争，是指广大人民群众为反抗阶级压迫或外敌入侵而组织和武装起来进行的战争。其基本特征为战争的正义性和群众性。"},{"id":"L14-3","l":"L14","q":"政治工作的三大原则是什么？","a":"官兵一致、军民一致、瓦解敌军。"},{"id":"L14-4","l":"L14","q":"毛泽东军事思想的主要内容有哪些？","a":"- （1）辩证唯物主义和历史唯物主义的战争观和方法论。\n- （2）人民军队建设理论。\n- （3）人民战争思想。\n- （4）人民战争的战略战术。\n- （5）国防建设理论。"},{"id":"L14-5","l":"L14","q":"毛泽东军事思想的历史地位如何？","a":"- （1）毛泽东军事思想对马列主义军事理论作出了重大而独特的贡献。\n- （2）毛泽东军事思想在世界上具有广泛而深刻的影响。\n- （3）毛泽东军事思想永远是我军克敌制胜的法宝。\n毛泽东军事思想的一些基本原则和方法，反映了现代战争和军队建设的一般规律，是经过实践检验了的科学真理，对我军打赢未来具有智能化特征的信息化战争，仍具有普遍的指导意义。"},{"id":"L15-1","l":"L15","q":"简述党在新时代的强军目标主要内容。","a":"建设一支听党指挥、能打胜仗、作风优良的人民军队。\n到2027年，实现建军一百年奋斗目标；到2035年，基本实现国防和军队现代化；到本世纪中叶，把人民军队建成世界一流军队。"},{"id":"L15-2","l":"L15","q":"简述当代中国马克思主义的军事观和方法论的主要内容。","a":"坚持政治引领；坚持以武止戈；坚持积极进取；坚持统筹兼顾；坚持敢打必胜。"},{"id":"L15-3","l":"L15","q":"简述什么是中央军委主席负责制。","a":"中央军委主席负责中央军委全面工作；领导指挥全国武装力量；决定国防和军队建设一切重大问题。"},{"id":"L15-4","l":"L15","q":"依法治军战略的主要内容是什么？","a":"坚持党对军队绝对领导；坚持战斗力标准；坚持建设中国特色社会主义军事法治体系；坚持按照法治要求转变治军方式；坚持从严治军铁律；坚持抓住领导干部这个“关键少数”；坚持官兵主体地位；坚持贯彻全面依法治国要求。"},{"id":"L15-5","l":"L15","q":"简述新时代政治建军方略的主要内容。","a":"- 明确政治建军是人民军队立军之本。\n- 明确政治工作永远是我军的生命线。\n- 明确政治整训要突出政治上的正本清源。\n- 明确掌握思想领导是掌握一切领导的基础。\n- 明确党的力量来自组织，部队凝聚力战斗力来自组织。\n- 明确枪杆子要始终掌握在对党忠诚可靠的人手中。\n- 明确严才能正纲纪，严才能肃军威，严才能出战斗力。\n- 明确军中绝不能有腐败分子藏身之地。\n- 明确作风优良才能塑造英雄部队。\n- 明确军政军民团结是我军胜利法宝。"},{"id":"L15-6","l":"L15","q":"简述习近平强军思想战略布局的主要内容。","a":"进入新时代，习近平主席坚持把国防和军队建设放在“五位一体”总体布局、“四个全面”战略布局来运筹，明确提出：坚持政治建军、改革强军、科技强军、人才强军、依法治军的战略布局思想。\n强军战略布局服务于强军目标的实现，而且是动态调整、不断完善的，对于提高国防和军队建设整体水平具有重大意义。"},{"id":"L15-7","l":"L15","q":"为什么要坚持和完善党对人民军队的绝对领导？","a":"- 一、核心定位：军魂与命根子。历史必然：党在长期实践中探索出的宝贵经验，是人民军队区别于一切旧军队的根本特质。建军之本：中国特色社会主义的本质特征，党和国家的重要政治优势，确保军队性质宗旨不变。\n- 二、战略意义：实现复兴的支撑。战略支撑：巩固党的领导和社会主义制度，捍卫国家主权、领土完整，维护海外利益，促进世界和平发展。应对挑战：将党的政治优势和组织优势转化为制胜优势，确保军队“上得去、打得赢”。\n- 三、制度保障：确保“兵权贵一”。领导原则：唯一、彻底、无条件，最高领导权和指挥权属于党中央。根本实现形式：军委主席负责制，确保“军令归一”。落实机制：制度设计直达基层，保证命令传达链畅通，原则在各领域全过程落实。\n- 四、总结：坚持党对军队的绝对领导，确保军队忠于党、忠于人民，成为党和人民完全可以信赖的英雄军队，为实现中华民族伟大复兴提供坚实战略支撑。"}]};
+var LECS = DATA.lectures, Q = DATA.questions, QMAP = {};
+Q.forEach(function(q){ QMAP[q.id] = q; });
+var ALL_IDS = LECS.map(function(l){ return l.id; });
+var LS_KEY = 'milquiz-2026-v1';
+var KEY_COUNT = Q.filter(hasKeys).length;
+var STATUS_LABEL = {new:'未做', seen:'已看答案', good:'完全会', partial:'没答全', bad:'不会'};
+
+var SVG = {
+  back: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  left: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  right: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+/* ---------- helpers ---------- */
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function lecIndex(id){ for(var i=0;i<LECS.length;i++){ if(LECS[i].id===id) return i; } return -1; }
+function lecTitle(id){ var i=lecIndex(id); return i<0 ? '' : '第 ' + (i+1) + ' 讲 · ' + LECS[i].name; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function inline(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong class="key">$1</strong>'); }
+function hasKeys(q){ return q.a.indexOf('**') !== -1; }
+function fmtAnswer(text){
+  var out = [], list = null;
+  String(text).split('\n').forEach(function(raw){
+    var ln = raw.trim(); if(!ln) return;
+    if(ln.indexOf('- ') === 0){
+      if(!list){ list = []; out.push(list); }
+      list.push('<li>' + inline(ln.slice(2)) + '</li>');
+    } else {
+      list = null;
+      out.push('<p>' + inline(ln) + '</p>');
+    }
+  });
+  return out.map(function(x){ return Array.isArray(x) ? '<ul class="ans-list">' + x.join('') + '</ul>' : x; }).join('');
+}
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+/* ---------- state ---------- */
+function defaultState(){
+  return {phase:'home', selected:ALL_IDS.slice(), onlyKey:false, shuffle:false, queue:[], idx:0, answers:{}, revealed:{}, rating:{}, resumePhase:'quiz'};
+}
+function loadState(){
+  var raw;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ return null; }
+  if(!raw) return null;
+  var s;
+  try{ s = JSON.parse(raw); }catch(e){ return null; }
+  if(!s || typeof s !== 'object') return null;
+  var st = defaultState();
+  if(s.phase==='quiz' || s.phase==='summary' || s.phase==='home') st.phase = s.phase;
+  if(Array.isArray(s.selected)){
+    st.selected = ALL_IDS.filter(function(id){ return s.selected.indexOf(id) >= 0; });
+  }
+  st.onlyKey = !!s.onlyKey;
+  st.shuffle = !!s.shuffle;
+  if(Array.isArray(s.queue)){
+    var seen = {};
+    st.queue = s.queue.filter(function(id){ if(typeof id !== 'string' || !QMAP[id] || seen[id]) return false; seen[id] = true; return true; });
+  }
+  var idx = parseInt(s.idx, 10);
+  st.idx = isNaN(idx) ? 0 : Math.max(0, Math.min(Math.max(st.queue.length - 1, 0), idx));
+  if(s.answers && typeof s.answers === 'object'){
+    Object.keys(s.answers).forEach(function(k){ if(QMAP[k] && typeof s.answers[k] === 'string' && s.answers[k].trim()) st.answers[k] = s.answers[k]; });
+  }
+  if(s.revealed && typeof s.revealed === 'object'){
+    Object.keys(s.revealed).forEach(function(k){ if(QMAP[k] && s.revealed[k]) st.revealed[k] = true; });
+  }
+  if(s.rating && typeof s.rating === 'object'){
+    Object.keys(s.rating).forEach(function(k){ if(QMAP[k] && (s.rating[k]==='good' || s.rating[k]==='partial' || s.rating[k]==='bad')) st.rating[k] = s.rating[k]; });
+  }
+  st.resumePhase = s.resumePhase === 'summary' ? 'summary' : 'quiz';
+  if((st.phase==='quiz' || st.phase==='summary') && !st.queue.length) st.phase = 'home';
+  if(!st.queue.length) st.resumePhase = 'quiz';
+  return st;
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+function statusOf(id){ return S.rating[id] || (S.revealed[id] ? 'seen' : 'new'); }
+function quizStats(){
+  var t = {total:S.queue.length, seen:0, good:0, partial:0, bad:0, weak:0, unseen:0, seenOnly:0};
+  S.queue.forEach(function(id){
+    var st = statusOf(id);
+    if(st !== 'new') t.seen++;
+    if(st === 'good') t.good++; else if(st === 'partial') t.partial++; else if(st === 'bad') t.bad++;
+    if(!S.revealed[id]) t.unseen++;
+  });
+  t.weak = t.partial + t.bad;
+  t.seenOnly = t.seen - t.good - t.partial - t.bad;
+  return t;
+}
+function selectedQuestions(){
+  return Q.filter(function(q){ return S.selected.indexOf(q.l) >= 0 && (!S.onlyKey || hasKeys(q)); });
+}
+function curQ(){ return QMAP[S.queue[S.idx]] || null; }
+
+/* ---------- view: home ---------- */
+function viewHome(){
+  var n = selectedQuestions().length;
+  var res = '';
+  if(S.queue.length){
+    var seen = 0;
+    S.queue.forEach(function(id){ if(statusOf(id) !== 'new') seen++; });
+    var toSum = S.resumePhase === 'summary';
+    res = '<div class="resume">'+
+      '<div class="resume-txt"><b>' + (toSum ? '上次练到了统计页' : '上次练习还没结束') + '</b><span>' + (toSum ? '本轮 ' + S.queue.length + ' 题 · 已看答案 ' + seen + ' 题' : '第 ' + (S.idx+1) + ' / ' + S.queue.length + ' 题 · 已看答案 ' + seen + ' 题') + '</span></div>'+
+      '<button class="btn btn-resume" data-act="resume">' + (toSum ? '看统计' : '继续') + '</button>'+
+    '</div>';
+  }
+  var rows = '';
+  LECS.forEach(function(l, i){
+    var all = 0, keys = 0;
+    Q.forEach(function(q){ if(q.l === l.id){ all++; if(hasKeys(q)) keys++; } });
+    var on = S.selected.indexOf(l.id) >= 0;
+    rows += '<label class="lec-row">'+
+      '<input type="checkbox" name="lec" value="' + l.id + '"' + (on ? ' checked' : '') + '>'+
+      '<span class="cbox" aria-hidden="true">' + SVG.check + '</span>'+
+      '<span class="lec-no">' + pad2(i+1) + '</span>'+
+      '<span class="lec-name">' + esc(l.name) + '</span>'+
+      '<span class="lec-n">' + all + ' 题' + (keys ? '<i>红字 ' + keys + '</i>' : '') + '</span>'+
+    '</label>';
+  });
+  return '<section class="screen home">'+
+    '<header class="hero">'+
+      '<div class="kicker">2026 秋 · 军事理论</div>'+
+      '<h1>简答题互动题库</h1>'+
+      '<p class="hero-sub">按讲次挑题：先自己写要点，再对照参考答案、给自己评一下。只收简答题，题目来自复习资料（蓝字已忽略）。</p>'+
+      '<div class="hero-chips"><span class="hchip">' + Q.length + ' 道简答题</span><span class="hchip">' + LECS.length + ' 个讲次</span><span class="hchip hchip-key">红字重点 ' + KEY_COUNT + ' 道</span></div>'+
+    '</header>'+
+    res+
+    '<section class="panel">'+
+      '<div class="panel-head"><h2>选择讲次</h2><div class="mini-acts"><button type="button" data-act="sel-all">全选</button><button type="button" data-act="sel-none">清空</button></div></div>'+
+      '<div class="lec-list">' + rows + '</div>'+
+    '</section>'+
+    '<label class="switch-row">'+
+      '<span class="sw-txt"><b>只练含红字重点的题</b><span class="sw-sub">答案里带资料红字采分点的 ' + KEY_COUNT + ' 道题</span></span>'+
+      '<input type="checkbox" id="only-key" class="sw-input"' + (S.onlyKey ? ' checked' : '') + '>'+
+      '<span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>'+
+    '</label>'+
+    '<p class="foot">做题时顶部「列表」可以跳题，「统计」查看本轮情况；进度自动保存在本机浏览器里。</p>'+
+    '<footer class="m-bar"><div class="bar-inner homebar">'+
+      '<button class="btn btn-outline" data-act="start" data-shuffle="1"' + (n ? '' : ' disabled') + '>随机打乱</button>'+
+      '<button class="btn btn-primary" data-act="start" data-shuffle="0"' + (n ? '' : ' disabled') + '>开始练习<span class="cnt" data-count> · ' + n + ' 题</span></button>'+
+    '</div></footer>'+
+  '</section>';
+}
+
+/* ---------- view: quiz ---------- */
+function rateBtn(r, label, cur){
+  var on = cur === r;
+  return '<button class="rate-btn rb-' + r + (on ? ' on' : '') + '" data-act="rate" data-r="' + r + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
+}
+function viewQuiz(){
+  var q = curQ();
+  if(!q) return '';
+  var i = S.idx, n = S.queue.length, revealed = !!S.revealed[q.id];
+  var st = quizStats();
+  var ans = S.answers[q.id] || '';
+  var rating = S.rating[q.id] || '';
+  var isLast = i === n - 1;
+  var pct = n ? Math.round((i + 1) / n * 100) : 0;
+  var tags = '<span class="tag tag-lec">' + esc(lecTitle(q.l)) + '</span>';
+  if(hasKeys(q)) tags += '<span class="tag tag-key">含红字重点</span>';
+  if(rating) tags += '<span class="tag tag-' + rating + '">' + STATUS_LABEL[rating] + '</span>';
+  else if(revealed) tags += '<span class="tag tag-seen">已看答案</span>';
+
+  var ref = '';
+  if(revealed){
+    ref = '<article class="ref-card" id="ref-answer">'+
+      '<div class="ref-top"><span class="ref-label">参考答案</span><span class="ref-note"><strong class="key">红字</strong> = 关键词 / 采分点</span></div>'+
+      '<div class="ref-body">' + fmtAnswer(q.a) + '</div>'+
+      (q.tip ? '<div class="tip"><b>提示</b>' + inline(q.tip) + '</div>' : '')+
+      '<div class="rate">'+
+        '<div class="rate-title">对照答案，给自己评一下（再点一次可取消）</div>'+
+        '<div class="rate-row">' +
+          rateBtn('good', '完全会', rating) + rateBtn('partial', '没答全', rating) + rateBtn('bad', '不会', rating) +
+        '</div>'+
+      '</div>'+
+    '</article>';
+  }
+
+  var midBtn = revealed
+    ? '<button class="btn btn-outline" data-act="toggle-answer">收起答案</button>'
+    : '<button class="btn btn-primary" data-act="toggle-answer">显示答案</button>';
+  var nextLabel = isLast ? '完成练习' : '下一题';
+  var nextBtn = revealed
+    ? '<button class="btn btn-primary" data-act="next">' + nextLabel + SVG.right + '</button>'
+    : '<button class="btn btn-outline" data-act="next">' + nextLabel + (isLast ? '' : SVG.right) + '</button>';
+
+  return '<header class="m-top">'+
+      '<div class="topbar">'+
+        '<button class="icon-btn" data-act="home" aria-label="返回首页">' + SVG.back + '</button>'+
+        '<div class="top-mid"><div class="top-title">第 <b>' + (i+1) + '</b> / ' + n + ' 题</div><div class="top-sub">已看 ' + st.seen + '/' + st.total + ' · 需强化 ' + st.weak + '</div></div>'+
+        '<button class="pill-btn" data-act="open-nav">列表</button>'+
+        '<button class="pill-btn" data-act="open-summary">统计</button>'+
+      '</div>'+
+      '<div class="progress" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'+
+    '</header>'+
+    '<main class="screen quiz">'+
+      '<article class="q-card">'+
+        '<div class="q-tags">' + tags + '</div>'+
+        '<h2 class="q-text">' + inline(q.q) + '</h2>'+
+        '<div class="ans-head"><label for="user-ans">你的答案</label><button class="link-btn" data-act="clear">' + (revealed ? '重做本题' : '清空') + '</button></div>'+
+        '<textarea id="user-ans" rows="3" placeholder="可以先在这里写要点（不写也行），写完点下方「显示答案」对照…" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false">' + esc(ans) + '</textarea>'+
+        (revealed ? '' : '<p class="ans-hint">写好后点下方「显示答案」，再对照参考答案自评。</p>')+
+      '</article>'+
+      ref +
+    '</main>'+
+    '<footer class="m-bar"><div class="bar-inner quizbar">'+
+      '<button class="btn btn-icon" data-act="prev" aria-label="上一题"' + (i === 0 ? ' disabled' : '') + '>' + SVG.left + '</button>'+
+      midBtn + nextBtn +
+    '</div></footer>';
+}
+
+/* ---------- view: summary ---------- */
+function viewSummary(){
+  var t = quizStats();
+  var weakIds = [], unseenIds = [];
+  S.queue.forEach(function(id){
+    var r = S.rating[id];
+    if(r === 'partial' || r === 'bad') weakIds.push(id);
+    if(!S.revealed[id]) unseenIds.push(id);
+  });
+
+  var weakHtml;
+  if(weakIds.length){
+    weakHtml = '<section class="sum-sec">'+
+      '<h3><i class="dot dot-weak"></i>需要强化<span class="n">' + weakIds.length + ' 题 · 点一道重做</span></h3>'+
+      '<div class="weak-list">' + weakIds.map(function(id){
+        var q = QMAP[id], r = S.rating[id];
+        return '<button class="weak-item" data-act="redo-one" data-id="' + id + '">'+
+          '<span class="wi-body"><span class="wi-meta">' + esc(id) + '</span><span class="wi-q">' + inline(q.q) + '</span></span>'+
+          '<span class="tag tag-' + r + '">' + STATUS_LABEL[r] + '</span>'+
+        '</button>';
+      }).join('') + '</div>'+
+    '</section>';
+  } else {
+    var agTitle, agSub;
+    if(t.seen === 0){ agTitle = '还没看任何答案'; agSub = '点下面的按钮开始，或者从「列表」里挑一道题。'; }
+    else if(unseenIds.length){ agTitle = '目前没有需要强化的题'; agSub = '评为「没答全」「不会」的题会列在这里，方便之后只练它们。'; }
+    else { agTitle = '本轮没有需要强化的题'; agSub = '所有题都看了答案，也没有标记「没答全」或「不会」。'; }
+    weakHtml = '<div class="allgood"><b>' + agTitle + '</b><span>' + agSub + '</span></div>';
+  }
+
+  var acts = '';
+  if(weakIds.length) acts += '<button class="btn btn-primary btn-block" data-act="practice-weak">只练需要强化的题（' + weakIds.length + ' 题）</button>';
+  if(unseenIds.length) acts += '<button class="btn ' + (weakIds.length ? 'btn-outline' : 'btn-primary') + ' btn-block" data-act="continue-unseen">继续还没看答案的题（' + unseenIds.length + ' 题）</button>';
+  acts += '<button class="btn btn-outline btn-block" data-act="restart-same">重新开始本轮（' + t.total + ' 题）</button>';
+  acts += '<button class="btn btn-text btn-block" data-act="home">回到首页</button>';
+
+  var unseenHtml = '';
+  if(unseenIds.length){
+    unseenHtml = '<section class="sum-sec">'+
+      '<h3>还没看答案<span class="n">' + unseenIds.length + ' 题 · 点编号跳过去</span></h3>'+
+      '<div class="unseen-chips">' + unseenIds.map(function(id){ return '<button class="uchip" data-act="goto" data-id="' + id + '">' + esc(id) + '</button>'; }).join('') + '</div>'+
+    '</section>';
+  }
+
+  function pct(x){ return t.total ? (x / t.total * 100) : 0; }
+
+  return '<header class="m-top">'+
+      '<div class="topbar">'+
+        '<button class="icon-btn" data-act="home" aria-label="返回首页">' + SVG.back + '</button>'+
+        '<div class="top-mid"><div class="top-title">本轮统计</div><div class="top-sub">共 ' + t.total + ' 题 · 已看 ' + t.seen + ' 题</div></div>'+
+      '</div>'+
+      '<div class="progress" aria-hidden="true"><i style="width:100%"></i></div>'+
+    '</header>'+
+    '<main class="screen summary">'+
+      '<article class="sum-card">'+
+        '<div class="sum-kicker">本轮练习 · 共 ' + t.total + ' 题</div>'+
+        '<h2 class="sum-h">已看答案 <b>' + t.seen + '</b> / ' + t.total + ' 题</h2>'+
+        '<div class="sum-bar" aria-hidden="true">'+
+          '<i class="sb-good" style="width:' + pct(t.good) + '%"></i>'+
+          '<i class="sb-partial" style="width:' + pct(t.partial) + '%"></i>'+
+          '<i class="sb-bad" style="width:' + pct(t.bad) + '%"></i>'+
+          '<i class="sb-seen" style="width:' + pct(t.seenOnly) + '%"></i>'+
+        '</div>'+
+        '<div class="sum-grid">'+
+          '<div class="stat st-good"><b>' + t.good + '</b><span>完全会</span></div>'+
+          '<div class="stat st-partial"><b>' + t.partial + '</b><span>没答全</span></div>'+
+          '<div class="stat st-bad"><b>' + t.bad + '</b><span>不会</span></div>'+
+          '<div class="stat st-seen"><b>' + t.seenOnly + '</b><span>仅看答案</span></div>'+
+        '</div>'+
+        '<p class="stat-note">「仅看答案」是看了参考答案、但还没自评的题。</p>'+
+      '</article>'+
+      weakHtml +
+      '<div class="sum-actions">' + acts + '</div>'+
+      unseenHtml +
+    '</main>';
+}
+
+/* ---------- view: question sheet ---------- */
+function viewSheet(){
+  var cells = '';
+  for(var i=0;i<S.queue.length;i++){
+    var id = S.queue[i], st = statusOf(id);
+    cells += '<button class="nav-cell st-' + st + (i === S.idx ? ' cur' : '') + '" data-act="jump" data-i="' + i + '" aria-label="第 ' + (i+1) + ' 题，' + STATUS_LABEL[st] + '">' + (i+1) + '</button>';
+  }
+  return '<div class="sheet-backdrop" data-act="backdrop">'+
+    '<div class="sheet" role="dialog" aria-modal="true" aria-label="题目列表">'+
+      '<div class="grab" aria-hidden="true"></div>'+
+      '<div class="sheet-head"><h3>题目列表<span class="sheet-sub">共 ' + S.queue.length + ' 题 · 当前第 ' + (S.idx+1) + ' 题</span></h3><button class="close-btn" data-act="close-nav" aria-label="关闭列表">' + SVG.x + '</button></div>'+
+      '<div class="legend" aria-hidden="true"><span><i class="lg st-new"></i>未做</span><span><i class="lg st-seen"></i>已看答案</span><span><i class="lg st-good"></i>完全会</span><span><i class="lg st-partial"></i>没答全</span><span><i class="lg st-bad"></i>不会</span></div>'+
+      '<div class="sheet-grid">' + cells + '</div>'+
+    '</div>'+
+  '</div>';
+}
+function openSheet(){
+  if(document.querySelector('.sheet-backdrop')) return;
+  document.getElementById('app').insertAdjacentHTML('beforeend', viewSheet());
+  var grid = document.querySelector('.sheet-grid');
+  var cur = grid ? grid.querySelector('.nav-cell.cur') : null;
+  if(grid && cur){
+    grid.scrollTop = Math.max(0, cur.offsetTop - grid.clientHeight / 2 + cur.offsetHeight / 2);
+  }
+}
+function closeSheet(){
+  var el = document.querySelector('.sheet-backdrop');
+  if(el) el.parentNode.removeChild(el);
+}
+
+/* ---------- render ---------- */
+var focusAns = false, justRevealed = false;
+
+function render(){
+  var app = document.getElementById('app');
+  if(S.phase === 'home') app.innerHTML = viewHome();
+  else if(S.phase === 'quiz') app.innerHTML = viewQuiz();
+  else app.innerHTML = viewSummary();
+  afterRender();
+}
+function afterRender(){
+  if(S.phase !== 'quiz') return;
+  var ta = document.getElementById('user-ans');
+  if(ta){
+    autoGrow(ta);
+    if(focusAns){
+      focusAns = false;
+      if(window.matchMedia && window.matchMedia('(pointer:fine)').matches){
+        try{ ta.focus({preventScroll:true}); }catch(e){ ta.focus(); }
+      }
+    }
+  }
+  if(justRevealed){
+    justRevealed = false;
+    var ref = document.getElementById('ref-answer');
+    var top = document.querySelector('.m-top');
+    if(ref && top){
+      var y = ref.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - top.offsetHeight - 10;
+      window.scrollTo(0, Math.max(0, y));
+    }
+  }
+}
+function autoGrow(ta){
+  ta.style.height = 'auto';
+  var h = ta.scrollHeight;
+  ta.style.height = Math.min(Math.max(h + 2, 100), 260) + 'px';
+}
+function syncHome(){
+  var boxes = document.querySelectorAll('input[name="lec"]');
+  for(var i=0;i<boxes.length;i++) boxes[i].checked = S.selected.indexOf(boxes[i].value) >= 0;
+  var n = selectedQuestions().length;
+  var cnts = document.querySelectorAll('[data-count]');
+  for(var j=0;j<cnts.length;j++) cnts[j].textContent = ' · ' + n + ' 题';
+  var starts = document.querySelectorAll('[data-act="start"]');
+  for(var k=0;k<starts.length;k++) starts[k].disabled = n === 0;
+}
+
+/* ---------- actions ---------- */
+function goSummary(){
+  if(!S.queue.length) return;
+  S.phase = 'summary'; S.resumePhase = 'summary'; justRevealed = false;
+  save(); render(); window.scrollTo(0, 0);
+}
+function toggleAnswer(){
+  var q = curQ(); if(!q) return;
+  var ae = document.activeElement;
+  if(ae && ae.id === 'user-ans' && ae.blur) ae.blur();
+  if(S.revealed[q.id]){
+    delete S.revealed[q.id]; justRevealed = false;
+    save(); render(); window.scrollTo(0, 0);
+  } else {
+    S.revealed[q.id] = true; justRevealed = true;
+    save(); render();
+  }
+}
+
+var ACTIONS = {
+  'sel-all': function(){ S.selected = ALL_IDS.slice(); save(); syncHome(); },
+  'sel-none': function(){ S.selected = []; save(); syncHome(); },
+  'start': function(el){
+    var qs = selectedQuestions();
+    if(!qs.length) return;
+    S.shuffle = el.getAttribute('data-shuffle') === '1';
+    S.queue = qs.map(function(x){ return x.id; });
+    if(S.shuffle) shuffleArr(S.queue);
+    S.idx = 0; S.answers = {}; S.revealed = {}; S.rating = {};
+    S.phase = 'quiz'; S.resumePhase = 'quiz';
+    justRevealed = false; focusAns = true;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'home': function(){
+    if(S.phase !== 'home') S.resumePhase = S.phase === 'summary' ? 'summary' : 'quiz';
+    S.phase = 'home'; justRevealed = false; focusAns = false;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'resume': function(){
+    if(!S.queue.length) return;
+    S.phase = S.resumePhase === 'summary' ? 'summary' : 'quiz';
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'open-nav': function(){ openSheet(); },
+  'close-nav': function(){ closeSheet(); },
+  'jump': function(el){
+    var i = parseInt(el.getAttribute('data-i'), 10);
+    if(!(i >= 0 && i < S.queue.length)) return;
+    closeSheet();
+    S.idx = i; save(); render(); window.scrollTo(0, 0);
+  },
+  'toggle-answer': function(){ toggleAnswer(); },
+  'rate': function(el){
+    var q = curQ(); if(!q) return;
+    var r = el.getAttribute('data-r');
+    if(r !== 'good' && r !== 'partial' && r !== 'bad') return;
+    if(S.rating[q.id] === r) delete S.rating[q.id]; else S.rating[q.id] = r;
+    save(); render();
+  },
+  'clear': function(){
+    var q = curQ(); if(!q) return;
+    delete S.answers[q.id]; delete S.revealed[q.id]; delete S.rating[q.id];
+    justRevealed = false; focusAns = true;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'prev': function(){
+    if(S.idx <= 0) return;
+    S.idx--; justRevealed = false;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'next': function(){
+    if(!S.queue.length) return;
+    if(S.idx >= S.queue.length - 1){ goSummary(); return; }
+    S.idx++; justRevealed = false;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'open-summary': function(){ goSummary(); },
+  'redo-one': function(el){
+    var id = el.getAttribute('data-id');
+    var i = S.queue.indexOf(id);
+    if(i < 0) return;
+    delete S.answers[id]; delete S.revealed[id]; delete S.rating[id];
+    S.idx = i; S.phase = 'quiz'; S.resumePhase = 'quiz'; justRevealed = false; focusAns = true;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'goto': function(el){
+    var id = el.getAttribute('data-id');
+    var i = S.queue.indexOf(id);
+    if(i < 0) return;
+    S.idx = i; S.phase = 'quiz'; S.resumePhase = 'quiz'; justRevealed = false;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'practice-weak': function(){
+    var weak = S.queue.filter(function(id){ var r = S.rating[id]; return r === 'partial' || r === 'bad'; });
+    if(!weak.length) return;
+    weak.forEach(function(id){ delete S.answers[id]; delete S.revealed[id]; delete S.rating[id]; });
+    S.queue = weak; S.idx = 0; S.phase = 'quiz'; S.resumePhase = 'quiz'; justRevealed = false; focusAns = true;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'continue-unseen': function(){
+    var i = -1;
+    for(var k=0;k<S.queue.length;k++){ if(!S.revealed[S.queue[k]]){ i = k; break; } }
+    if(i < 0) return;
+    S.idx = i; S.phase = 'quiz'; S.resumePhase = 'quiz'; justRevealed = false;
+    save(); render(); window.scrollTo(0, 0);
+  },
+  'restart-same': function(){
+    if(!S.queue.length) return;
+    if(S.shuffle) shuffleArr(S.queue);
+    S.idx = 0; S.answers = {}; S.revealed = {}; S.rating = {};
+    S.phase = 'quiz'; S.resumePhase = 'quiz'; justRevealed = false; focusAns = true;
+    save(); render(); window.scrollTo(0, 0);
+  }
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  var ae = document.activeElement;
+  if(ae && ae.id === 'user-ans' && t !== ae){ ae.blur(); }
+  var el = t.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  if(act === 'backdrop'){ if(t === el) closeSheet(); return; }
+  var fn = ACTIONS[act];
+  if(fn) fn(el, e);
+});
+
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(!t) return;
+  if(t.name === 'lec'){
+    var v = t.value, on = t.checked;
+    S.selected = ALL_IDS.filter(function(id){ return id === v ? on : S.selected.indexOf(id) >= 0; });
+    save(); syncHome();
+  } else if(t.id === 'only-key'){
+    S.onlyKey = !!t.checked; save(); syncHome();
+  }
+});
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(!t || t.id !== 'user-ans') return;
+  var q = curQ(); if(!q) return;
+  if(t.value && t.value.trim()) S.answers[q.id] = t.value; else delete S.answers[q.id];
+  autoGrow(t); save();
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if(document.querySelector('.sheet-backdrop')){ e.preventDefault(); closeSheet(); }
+    return;
+  }
+  if(S.phase !== 'quiz') return;
+  if(document.querySelector('.sheet-backdrop')) return;
+  if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){
+    e.preventDefault();
+    var q = curQ(); if(!q) return;
+    if(S.revealed[q.id]) ACTIONS.next(); else toggleAnswer();
+    return;
+  }
+  var tag = (e.target && e.target.tagName) || '';
+  if(tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); ACTIONS.prev(); }
+  else if(e.key === 'ArrowRight'){ e.preventDefault(); ACTIONS.next(); }
+});
+
+window.addEventListener('resize', function(){
+  var ta = document.getElementById('user-ans');
+  if(ta) autoGrow(ta);
+});
+
+/* ---------- boot ---------- */
+var S = loadState() || defaultState();
+render();
+})();
+</script>
+</body>
+</html>
